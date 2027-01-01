@@ -2,6 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
@@ -76,6 +77,20 @@
   .choice .hint{font-size:clamp(15px,2.8vmin,19px);font-weight:500;opacity:.92}
   .choice.timetable{background:linear-gradient(160deg,#42a5f5,#1565c0)}
   .choice.calendar{background:linear-gradient(160deg,#ffa726,#ef6c00)}
+  .choice.review{background:linear-gradient(160deg,#ab47bc,#6a1b9a)}
+  .review-info{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:clamp(18px,3.5vmin,26px);margin:0 auto clamp(18px,3.5vmin,26px);width:min(920px,100%);text-align:center}
+  .review-info .date{font-size:clamp(24px,5vmin,36px);font-weight:900;color:var(--red)}
+  .review-info .scope{font-size:clamp(17px,3.2vmin,22px);font-weight:700;color:var(--muted);margin-top:8px;line-height:1.5}
+  .review-group{width:min(920px,100%);margin:0 auto clamp(18px,3.5vmin,26px)}
+  .review-group h3{font-size:clamp(22px,4.5vmin,30px);margin:0 4px 12px;font-weight:900}
+  .review-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(14px,3vmin,22px)}
+  .review-card{display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:150px;border-radius:24px;padding:24px 20px;text-decoration:none;color:#fff;box-shadow:var(--shadow);text-align:center}
+  .review-card:active{transform:scale(.97)}
+  .review-card .t{font-size:clamp(26px,5.5vmin,38px);font-weight:900;line-height:1.2}
+  .review-card .m{font-size:clamp(15px,3vmin,19px);font-weight:700;opacity:.94}
+  .review-card.practice{background:linear-gradient(160deg,#26a69a,#00796b)}
+  .review-card.answer{background:linear-gradient(160deg,#78909c,#455a64)}
+
   @media (max-width:560px) and (orientation:portrait){
     .big-choices{grid-template-columns:1fr}
     .choice{min-height:190px}
@@ -311,6 +326,11 @@
         <span class="word">行事曆</span>
         <span class="hint">運動會、期末考、寒假</span>
       </button>
+      <button class="choice review" type="button" data-go="review" aria-label="看期末考複習">
+        <svg viewBox="0 0 120 96" aria-hidden="true"><rect x="14" y="8" width="92" height="80" rx="10" fill="#ffffff" opacity="0.95"/><path d="M14 18a10 10 0 0 1 10-10h72a10 10 0 0 1 10 10v10H14z" fill="#ffd54f"/><g stroke="#ab47bc" stroke-width="7" stroke-linecap="round"><path d="M32 46h56M32 64h38"/></g><path d="M78 78l14-14 8 8-14 14H78z" fill="#fb8c00"/></svg>
+        <span class="word">期末考複習</span>
+        <span class="hint">1 月 12 日–13 日</span>
+      </button>
     </div>
   </section>
 
@@ -356,6 +376,17 @@
       <div id="important-list"></div>
     </div>
   </section>
+
+  <!-- 期末考複習 -->
+  <section class="view" id="view-review">
+    <div class="page-head">
+      <button class="back" type="button" data-go="home">← 回首頁</button>
+      <h2>期末考複習</h2>
+    </div>
+    <div class="review-info"><div class="date">2027 年 1 月 12 日–13 日</div><div class="scope">國語第 7～12 課・數學第 6～10 單元</div></div>
+    <div class="review-group"><h3>練習單</h3><div class="review-cards"><a class="review-card practice" href="xgloczny2b1pzvk/r-0t4146trblfd3an1ehf9.pdf" target="_blank" rel="noopener"><span class="t">國語練習單</span><span class="m">5 頁・54 題</span></a><a class="review-card practice" href="xgloczny2b1pzvk/r-xg02qflo5dlkdgf7ij6m.pdf" target="_blank" rel="noopener"><span class="t">數學練習單</span><span class="m">4 頁・60 題</span></a></div></div>
+    <div class="review-group"><h3>複習整理（含答案）</h3><div class="review-cards"><a class="review-card answer" href="xgloczny2b1pzvk/r-ksjss7z6btxuf1x66sqp.pdf" target="_blank" rel="noopener"><span class="t">國語複習整理含答案</span><span class="m">11 頁</span></a><a class="review-card answer" href="xgloczny2b1pzvk/r-1gbnj94u2w4o0eaz93e7.pdf" target="_blank" rel="noopener"><span class="t">數學複習整理含答案</span><span class="m">9 頁</span></a></div></div>
+  </section>
 </div>
 
 <script>
@@ -364,7 +395,8 @@
   /* ---------- view switching ---------- */
   var views = { home:document.getElementById('view-home'),
                 timetable:document.getElementById('view-timetable'),
-                calendar:document.getElementById('view-calendar') };
+                calendar:document.getElementById('view-calendar'),
+                review:document.getElementById('view-review') };
   function go(name){
     Object.keys(views).forEach(function(k){ views[k].classList.toggle('active', k===name); });
     window.scrollTo(0,0);
