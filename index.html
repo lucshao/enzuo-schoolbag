@@ -152,15 +152,15 @@
   .month{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:clamp(16px,3vmin,22px) clamp(8px,2vw,16px) clamp(14px,2.5vmin,18px);min-width:0}
   .month h3{margin:0 0 12px;text-align:center;font-size:clamp(28px,5vmin,38px);font-weight:900;line-height:1.2}
   .week-head,.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-  .week{grid-auto-rows:var(--cell-h,140px)}
+  .week{grid-auto-rows:var(--cell-h,166px)}
   .week-head div{text-align:center;font-size:clamp(16px,3vmin,20px);font-weight:900;padding:6px 0 10px;color:var(--muted)}
   /* 星期六比照星期日：標題、日期數字、底色都用紅色系 */
   .week-head .sun,.week-head .sat{color:var(--red)}
   .day{
     position:relative;border:1px solid var(--line);background:var(--cell);color:var(--ink);
-    height:var(--cell-h,140px);min-height:var(--cell-h,140px);margin:0;
-    /* 下方固定預留兩條色條的高度，數字與事件小字永遠不被色條蓋住 */
-    padding:8px 4px 58px;text-align:center;font-family:inherit;overflow:hidden;
+    height:var(--cell-h,166px);min-height:var(--cell-h,166px);margin:0;
+    /* 下方固定預留三條色條的高度（寒假＋台北吃飯＋MM冬令營），數字與事件小字永遠不被色條蓋住 */
+    padding:8px 4px 82px;text-align:center;font-family:inherit;overflow:hidden;
     display:flex;flex-direction:column;align-items:center;gap:2px;
   }
   .week:first-of-type .day:first-child{border-top-left-radius:14px}
@@ -170,7 +170,7 @@
   .day.sun .num,.day.sat .num{color:var(--red)}
   .day .tag{font-size:clamp(13px,2.6vmin,17px);font-weight:900;line-height:1.25;padding:0 1px;max-width:100%;white-space:nowrap}
   .tag.sport{color:var(--purple)} .tag.closing{color:var(--green)} .tag.opening{color:var(--green)}
-  .tag.festival{color:var(--red)}
+  .tag.festival{color:var(--red)} .tag.rabbit{color:#c2185b}
   .day.today{box-shadow:inset 0 0 0 4px var(--today-ring);z-index:1}
   .today-pill{
     background:var(--today-ring);color:#4a2f00;font-size:12px;font-weight:900;white-space:nowrap;
@@ -185,15 +185,17 @@
     white-space:nowrap;overflow:hidden;text-align:center;
   }
   .bar.orange{background:var(--orange)} .bar.red{background:var(--red)} .bar.blue{background:var(--blue)} .bar.green{background:var(--green)}
+  .bar.lime{background:#558b2f;font-size:11px;letter-spacing:0}
   .bar.start{border-radius:11px 0 0 11px;margin-left:5px}
   .bar.end{border-radius:0 11px 11px 0;margin-right:5px}
   .bar.start.end{border-radius:11px;margin:0 5px}
   .bar.empty{background:transparent}
   @media (max-width:640px){
     .month{padding:16px 8px 12px;border-radius:18px}
-    .week{--cell-h:124px}
-    .day{--cell-h:124px;padding:6px 1px 52px}
+    .week{--cell-h:148px}
+    .day{--cell-h:148px;padding:6px 1px 76px}
     .bar{height:19px;line-height:19px;font-size:11px;letter-spacing:0}
+    .bar.lime{font-size:10px}
   }
 
   .detail{
@@ -264,23 +266,24 @@
      寬螢幕或橫放：兩個月曆並排，善用寬度；直放窄螢幕：上下排列放大格子。 */
   @media (min-width:900px), (orientation:landscape) and (min-width:700px){
     #months{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-    .month{--cell-h:132px}
+    .month{--cell-h:156px}
   }
   @media (min-width:900px) and (max-width:1149px){
     .day .tag{font-size:15px}
   }
   @media (min-width:1150px){
-    .month{--cell-h:140px}
+    .month{--cell-h:164px}
   }
   /* 手機橫放：月曆並排但格子較窄，字級與色條同步縮小，不擠壓不裁切 */
   @media (orientation:landscape) and (min-width:700px) and (max-width:899px){
-    .month{--cell-h:118px;padding:14px 7px 12px;border-radius:18px}
+    .month{--cell-h:142px;padding:14px 7px 12px;border-radius:18px}
     .month h3{font-size:27px;margin-bottom:8px}
     .week-head div{font-size:16px;padding:4px 0 7px}
-    .day{padding:6px 1px 50px}
+    .day{padding:6px 1px 74px}
     .day .num{font-size:26px}
     .day .tag{font-size:13px}
     .bar{height:19px;line-height:19px;font-size:11px;letter-spacing:0}
+    .bar.lime{font-size:10px}
     .legend{margin-bottom:12px}
   }
   /* 矮螢幕橫放（手機橫放）：首頁與頁首壓縮高度，內容盡量一屏看完 */
@@ -382,7 +385,9 @@
       <span><i class="swatch" style="background:var(--orange)"></i>元旦連假</span>
       <span><i class="swatch" style="background:var(--red)"></i>期末考／春節連假</span>
       <span><i class="swatch" style="background:var(--blue)"></i>寒假</span>
+      <span><i class="swatch" style="background:#558b2f"></i>MM冬令營</span>
       <span><i class="swatch" style="background:var(--green)"></i>去台北吃飯</span>
+      <span><i class="swatch" style="background:#c2185b"></i>寶貝兔</span>
       <span><i class="swatch" style="background:var(--today-ring)"></i>今天</span>
     </div>
     <div id="months"></div>
@@ -557,12 +562,14 @@
     { id:'newyear', name:'元旦連假', color:'orange', lane:0, start:d(2027,1,1),  end:d(2027,1,3) },
     { id:'exam',    name:'期末考',   color:'red',    lane:0, start:d(2027,1,12), end:d(2027,1,13) },
     { id:'winter',  name:'寒假',     color:'blue',   lane:0, start:d(2027,1,21), end:d(2027,2,10) },
+    { id:'mmcamp', name:'MM冬令營', color:'lime', lane:2, start:d(2027,1,25), end:d(2027,1,29) },
     { id:'taipei',  name:'去台北跟姑姑叔叔吃飯', label:'台北吃飯', color:'green', lane:1, start:d(2027,1,29), end:d(2027,1,31) },
     { id:'spring',  name:'春節連假', color:'red',    lane:1, start:d(2027,2,4),  end:d(2027,2,10) }
   ];
   var SINGLES = {
     '2027-1-9':  { tag:'運動會', cls:'sport',
       text:'<b>運動會</b>（創校 2 週年校慶暨運動會）<br>早上 8:10 ～ 中午 12:15，在右昌國中運動場。<br>9:50 60 公尺全員跑、10:40 趣味競賽、11:20 親子趣味競賽。' },
+    '2027-1-26': { tag:'寶貝兔', cls:'rabbit', text:'<b>寶貝兔</b>，晚上 7:15～8:15。' },
     '2027-1-20': { tag:'結業式', cls:'closing', text:'<b>結業式</b>，這學期最後一天上學。明天開始放寒假！' },
     '2027-2-5':  { tag:'除夕', cls:'festival', text:'<b>除夕</b>，春節連假中，也在寒假裡。' },
     '2027-2-6':  { tag:'春節', cls:'festival', text:'<b>春節</b>（農曆新年），春節連假中，也在寒假裡。' },
@@ -572,6 +579,7 @@
     newyear:'<b>元旦連假</b>（1 月 1 日～1 月 3 日）。',
     exam:'<b>期末考</b>（1 月 12 日～1 月 13 日），加油！',
     winter:'<b>寒假</b>（1 月 21 日～2 月 10 日）。',
+    mmcamp:'<b>MM冬令營</b>（1 月 25 日～1 月 29 日），也在寒假裡。',
     taipei:'<b>去台北跟姑姑叔叔吃飯</b>（1 月 29 日～1 月 31 日）<br>陽明山中華電信會館／松竹園，也在寒假裡。',
     spring:'<b>春節連假</b>（2 月 4 日～2 月 10 日），也在寒假裡。'
   };
@@ -703,6 +711,8 @@
     { name:'期末考',     when:'1 月 12 日～1 月 13 日', start:d(2027,1,12), end:d(2027,1,13), color:'var(--red)' },
     { name:'結業式',     when:'1 月 20 日（三）',       start:d(2027,1,20), end:d(2027,1,20), color:'var(--green)' },
     { name:'寒假',       when:'1 月 21 日～2 月 10 日', start:d(2027,1,21), end:d(2027,2,10), color:'var(--blue)' },
+    { name:'MM冬令營',   when:'1 月 25 日～1 月 29 日', start:d(2027,1,25), end:d(2027,1,29), color:'#558b2f' },
+    { name:'寶貝兔',     when:'1 月 26 日（二）19:15–20:15', start:d(2027,1,26), end:d(2027,1,26), color:'#c2185b' },
     { name:'去台北跟姑姑叔叔吃飯', when:'1 月 29 日～1 月 31 日', start:d(2027,1,29), end:d(2027,1,31), color:'var(--green)' },
     { name:'春節連假',   when:'2 月 4 日～2 月 10 日',  start:d(2027,2,4),  end:d(2027,2,10), color:'var(--red)' },
     { name:'開學',       when:'2 月 11 日（四）',       start:d(2027,2,11), end:d(2027,2,11), color:'var(--purple)' }
