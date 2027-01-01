@@ -180,7 +180,7 @@
     height:21px;line-height:21px;color:#fff;font-size:13px;font-weight:900;letter-spacing:.06em;
     white-space:nowrap;overflow:hidden;text-align:center;
   }
-  .bar.orange{background:var(--orange)} .bar.red{background:var(--red)} .bar.blue{background:var(--blue)}
+  .bar.orange{background:var(--orange)} .bar.red{background:var(--red)} .bar.blue{background:var(--blue)} .bar.green{background:var(--green)}
   .bar.start{border-radius:11px 0 0 11px;margin-left:5px}
   .bar.end{border-radius:0 11px 11px 0;margin-right:5px}
   .bar.start.end{border-radius:11px;margin:0 5px}
@@ -378,6 +378,7 @@
       <span><i class="swatch" style="background:var(--orange)"></i>元旦連假</span>
       <span><i class="swatch" style="background:var(--red)"></i>期末考／春節連假</span>
       <span><i class="swatch" style="background:var(--blue)"></i>寒假</span>
+      <span><i class="swatch" style="background:var(--green)"></i>去台北吃飯</span>
       <span><i class="swatch" style="background:var(--today-ring)"></i>今天</span>
     </div>
     <div id="months"></div>
@@ -479,6 +480,7 @@
     { id:'newyear', name:'元旦連假', color:'orange', lane:0, start:d(2027,1,1),  end:d(2027,1,3) },
     { id:'exam',    name:'期末考',   color:'red',    lane:0, start:d(2027,1,12), end:d(2027,1,13) },
     { id:'winter',  name:'寒假',     color:'blue',   lane:0, start:d(2027,1,21), end:d(2027,2,10) },
+    { id:'taipei',  name:'去台北跟姑姑叔叔吃飯', label:'去台北吃飯', color:'green', lane:1, start:d(2027,1,29), end:d(2027,1,31) },
     { id:'spring',  name:'春節連假', color:'red',    lane:1, start:d(2027,2,4),  end:d(2027,2,10) }
   ];
   var SINGLES = {
@@ -493,6 +495,7 @@
     newyear:'<b>元旦連假</b>（1 月 1 日～1 月 3 日）。',
     exam:'<b>期末考</b>（1 月 12 日～1 月 13 日），加油！',
     winter:'<b>寒假</b>（1 月 21 日～2 月 10 日）。',
+    taipei:'<b>去台北跟姑姑叔叔吃飯</b>（1 月 29 日～1 月 31 日）<br>陽明山中華電信會館／松柏園，也在寒假裡。',
     spring:'<b>春節連假</b>（2 月 4 日～2 月 10 日），也在寒假裡。'
   };
   var WEEK = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
@@ -585,7 +588,7 @@
             /* label on the first day of each week-segment so the strip reads across weeks */
             var labelHere = isStart || date.getDay()===0;
             bar.className = 'bar '+r.color + (isStart?' start':'') + (isEnd?' end':'');
-            bar.textContent = labelHere ? r.name : '';
+            bar.textContent = labelHere ? (r.label || r.name) : '';
             bars.appendChild(bar);
           }
           cell.appendChild(bars);
@@ -623,6 +626,7 @@
     { name:'期末考',     when:'1 月 12 日～1 月 13 日', start:d(2027,1,12), end:d(2027,1,13), color:'var(--red)' },
     { name:'結業式',     when:'1 月 20 日（三）',       start:d(2027,1,20), end:d(2027,1,20), color:'var(--green)' },
     { name:'寒假',       when:'1 月 21 日～2 月 10 日', start:d(2027,1,21), end:d(2027,2,10), color:'var(--blue)' },
+    { name:'去台北跟姑姑叔叔吃飯', when:'1 月 29 日～1 月 31 日', start:d(2027,1,29), end:d(2027,1,31), color:'var(--green)' },
     { name:'春節連假',   when:'2 月 4 日～2 月 10 日',  start:d(2027,2,4),  end:d(2027,2,10), color:'var(--red)' },
     { name:'開學',       when:'2 月 11 日（四）',       start:d(2027,2,11), end:d(2027,2,11), color:'var(--purple)' }
   ];
