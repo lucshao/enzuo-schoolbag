@@ -90,6 +90,22 @@
   .review-card .m{font-size:clamp(15px,3vmin,19px);font-weight:700;opacity:.94}
   .review-card.practice{background:linear-gradient(160deg,#26a69a,#00796b)}
   .review-card.answer{background:linear-gradient(160deg,#78909c,#455a64)}
+  /* ---------- 複習文件檢視（同頁開啟，頂部返回鈕） ---------- */
+  .doc-wrap{width:min(1180px,100%);margin:0 auto;padding:clamp(10px,2vmin,18px) clamp(10px,2vw,20px) clamp(20px,4vmin,36px)}
+  .doc-bar{position:sticky;top:8px;z-index:60;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:#fff;border-radius:20px;box-shadow:0 10px 28px rgba(23,50,79,.18);padding:10px 12px;margin-bottom:12px}
+  .doc-back{border:none;border-radius:999px;background:linear-gradient(160deg,#ab47bc,#6a1b9a);color:#fff;font-weight:900;font-size:clamp(22px,4.5vmin,28px);padding:12px 26px;min-height:60px;box-shadow:0 6px 18px rgba(106,27,154,.35)}
+  .doc-back:active{transform:scale(.96)}
+  .doc-title{flex:1 1 auto;text-align:center;font-size:clamp(22px,4.5vmin,32px);font-weight:900;line-height:1.2;min-width:120px}
+  .doc-full{display:inline-flex;align-items:center;border:3px solid #6a1b9a;border-radius:999px;color:#6a1b9a;background:#fff;font-weight:900;font-size:clamp(16px,3vmin,20px);padding:10px 20px;min-height:56px;text-decoration:none}
+  .doc-full:active{transform:scale(.96)}
+  .doc-frame-wrap{background:#fff;border-radius:16px;box-shadow:0 10px 28px rgba(23,50,79,.18);overflow:hidden;height:calc(100vh - 175px);height:calc(100dvh - 175px);min-height:420px}
+  .doc-frame-wrap iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+  @media (max-width:560px){
+    .doc-title{order:3;flex-basis:100%}
+    .doc-full{margin-left:auto}
+    .doc-frame-wrap{height:calc(100vh - 225px);height:calc(100dvh - 225px)}
+  }
+
 
   @media (max-width:560px) and (orientation:portrait){
     .big-choices{grid-template-columns:1fr}
@@ -384,9 +400,22 @@
       <h2>期末考複習</h2>
     </div>
     <div class="review-info"><div class="date">2027 年 1 月 12 日–13 日</div><div class="scope">國語第 7～12 課・數學第 6～10 單元</div></div>
-    <div class="review-group"><h3>練習單</h3><div class="review-cards"><a class="review-card practice" href="xgloczny2b1pzvk/r-0t4146trblfd3an1ehf9.pdf" target="_blank" rel="noopener"><span class="t">國語練習單</span><span class="m">5 頁・54 題</span></a><a class="review-card practice" href="xgloczny2b1pzvk/r-xg02qflo5dlkdgf7ij6m.pdf" target="_blank" rel="noopener"><span class="t">數學練習單</span><span class="m">4 頁・60 題</span></a></div></div>
-    <div class="review-group"><h3>複習整理（含答案）</h3><div class="review-cards"><a class="review-card answer" href="xgloczny2b1pzvk/r-ksjss7z6btxuf1x66sqp.pdf" target="_blank" rel="noopener"><span class="t">國語複習整理含答案</span><span class="m">11 頁</span></a><a class="review-card answer" href="xgloczny2b1pzvk/r-1gbnj94u2w4o0eaz93e7.pdf" target="_blank" rel="noopener"><span class="t">數學複習整理含答案</span><span class="m">9 頁</span></a></div></div>
+    <div class="review-group"><h3>練習單</h3><div class="review-cards"><a class="review-card practice" href="xgloczny2b1pzvk/r-0t4146trblfd3an1ehf9.pdf" data-title="國語練習單"><span class="t">國語練習單</span><span class="m">5 頁・54 題</span></a><a class="review-card practice" href="xgloczny2b1pzvk/r-xg02qflo5dlkdgf7ij6m.pdf" data-title="數學練習單"><span class="t">數學練習單</span><span class="m">4 頁・60 題</span></a></div></div>
+    <div class="review-group"><h3>複習整理（含答案）</h3><div class="review-cards"><a class="review-card answer" href="xgloczny2b1pzvk/r-ksjss7z6btxuf1x66sqp.pdf" data-title="國語複習整理含答案"><span class="t">國語複習整理含答案</span><span class="m">11 頁</span></a><a class="review-card answer" href="xgloczny2b1pzvk/r-1gbnj94u2w4o0eaz93e7.pdf" data-title="數學複習整理含答案"><span class="t">數學複習整理含答案</span><span class="m">9 頁</span></a></div></div>
   </section>
+
+  <!-- 複習文件檢視 -->
+  <section class="view" id="view-doc">
+    <div class="doc-wrap">
+      <div class="doc-bar">
+        <button class="doc-back" type="button" data-go="review">← 返回書包</button>
+        <div class="doc-title" id="doc-title">複習文件</div>
+        <a class="doc-full" id="doc-full" href="#" target="_blank" rel="noopener">用完整畫面開啟</a>
+      </div>
+      <div class="doc-frame-wrap"><iframe id="doc-frame" title="複習文件"></iframe></div>
+    </div>
+  </section>
+
 </div>
 
 <script>
@@ -396,7 +425,8 @@
   var views = { home:document.getElementById('view-home'),
                 timetable:document.getElementById('view-timetable'),
                 calendar:document.getElementById('view-calendar'),
-                review:document.getElementById('view-review') };
+                review:document.getElementById('view-review'),
+                doc:document.getElementById('view-doc') };
   function go(name){
     Object.keys(views).forEach(function(k){ views[k].classList.toggle('active', k===name); });
     window.scrollTo(0,0);
@@ -404,6 +434,22 @@
   document.querySelectorAll('[data-go]').forEach(function(btn){
     btn.addEventListener('click', function(){ go(btn.getAttribute('data-go')); });
   });
+
+  /* ---------- 複習文件：同頁檢視，返回鈕回複習頁 ---------- */
+  var docFrame = document.getElementById('doc-frame');
+  var docTitle = document.getElementById('doc-title');
+  var docFull = document.getElementById('doc-full');
+  document.querySelectorAll('.review-card').forEach(function (card) {
+    card.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var href = card.getAttribute('href');
+      docTitle.textContent = card.getAttribute('data-title') || '複習文件';
+      docFull.setAttribute('href', href);
+      if (docFrame.getAttribute('src') !== href) docFrame.setAttribute('src', href);
+      go('doc');
+    });
+  });
+
 
   /* ---------- timetable zoom ---------- */
   var sheet = document.getElementById('sheet');
