@@ -171,6 +171,8 @@
   .day .tag{font-size:clamp(13px,2.6vmin,17px);font-weight:900;line-height:1.25;padding:0 1px;max-width:100%;white-space:nowrap}
   .tag.sport{color:var(--purple)} .tag.closing{color:var(--green)} .tag.opening{color:var(--green)}
   .tag.festival{color:var(--red)} .tag.rabbit{color:#c2185b}
+  /* 熊老大聽音樂 6 字：手機格寬放不下一行，固定兩行（熊老大／聽音樂）完整顯示不截斷 */
+  .tag.bear{color:#33691e;white-space:normal;max-width:3.2em;line-height:1.25;font-size:clamp(12px,2.4vmin,16px)}
   .day.today{box-shadow:inset 0 0 0 4px var(--today-ring);z-index:1}
   .today-pill{
     background:var(--today-ring);color:#4a2f00;font-size:12px;font-weight:900;white-space:nowrap;
@@ -388,6 +390,7 @@
       <span><i class="swatch" style="background:#558b2f"></i>MM冬令營</span>
       <span><i class="swatch" style="background:var(--green)"></i>去台北吃飯</span>
       <span><i class="swatch" style="background:#c2185b"></i>寶貝兔</span>
+      <span><i class="swatch" style="background:#33691e"></i>熊老大聽音樂</span>
       <span><i class="swatch" style="background:var(--today-ring)"></i>今天</span>
     </div>
     <div id="months"></div>
@@ -573,7 +576,8 @@
     '2027-1-20': { tag:'結業式', cls:'closing', text:'<b>結業式</b>，這學期最後一天上學。明天開始放寒假！' },
     '2027-2-5':  { tag:'除夕', cls:'festival', text:'<b>除夕</b>，春節連假中，也在寒假裡。' },
     '2027-2-6':  { tag:'春節', cls:'festival', text:'<b>春節</b>（農曆新年），春節連假中，也在寒假裡。' },
-    '2027-2-11': { tag:'開學', cls:'opening', text:'<b>開學</b>，寒假結束，回到學校上課。' }
+    '2027-2-11': { tag:'開學', cls:'opening', text:'<b>開學</b>，寒假結束，回到學校上課。' },
+    '2027-3-21': { tag:'熊老大聽音樂', cls:'bear', text:'<b>熊老大聽音樂</b>，下午 14:30–16:30。' }
   };
   var RANGE_TEXT = {
     newyear:'<b>元旦連假</b>（1 月 1 日～1 月 3 日）。',
@@ -715,7 +719,8 @@
     { name:'寶貝兔',     when:'1 月 26 日（二）19:15–20:15', start:d(2027,1,26), end:d(2027,1,26), color:'#c2185b' },
     { name:'去台北跟姑姑叔叔吃飯', when:'1 月 29 日～1 月 31 日', start:d(2027,1,29), end:d(2027,1,31), color:'var(--green)' },
     { name:'春節連假',   when:'2 月 4 日～2 月 10 日',  start:d(2027,2,4),  end:d(2027,2,10), color:'var(--red)' },
-    { name:'開學',       when:'2 月 11 日（四）',       start:d(2027,2,11), end:d(2027,2,11), color:'var(--purple)' }
+    { name:'開學',       when:'2 月 11 日（四）',       start:d(2027,2,11), end:d(2027,2,11), color:'var(--purple)' },
+    { name:'熊老大聽音樂', when:'3 月 21 日（日）14:30–16:30', start:d(2027,3,21), end:d(2027,3,21), color:'#33691e' }
   ];
   var list = document.getElementById('important-list');
   IMPORTANT.forEach(function(item){
