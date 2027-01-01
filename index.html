@@ -96,14 +96,18 @@
   .doc-back{border:none;border-radius:999px;background:linear-gradient(160deg,#ab47bc,#6a1b9a);color:#fff;font-weight:900;font-size:clamp(22px,4.5vmin,28px);padding:12px 26px;min-height:60px;box-shadow:0 6px 18px rgba(106,27,154,.35)}
   .doc-back:active{transform:scale(.96)}
   .doc-title{flex:1 1 auto;text-align:center;font-size:clamp(22px,4.5vmin,32px);font-weight:900;line-height:1.2;min-width:120px}
-  .doc-full{display:inline-flex;align-items:center;border:3px solid #6a1b9a;border-radius:999px;color:#6a1b9a;background:#fff;font-weight:900;font-size:clamp(16px,3vmin,20px);padding:10px 20px;min-height:56px;text-decoration:none}
-  .doc-full:active{transform:scale(.96)}
-  .doc-frame-wrap{background:#fff;border-radius:16px;box-shadow:0 10px 28px rgba(23,50,79,.18);overflow:hidden;height:calc(100vh - 175px);height:calc(100dvh - 175px);min-height:420px}
-  .doc-frame-wrap iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+  .doc-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .doc-tool{border:3px solid #6a1b9a;border-radius:999px;color:#6a1b9a;background:#fff;font-weight:900;font-size:clamp(16px,3vmin,20px);padding:10px 18px;min-height:56px;min-width:56px;cursor:pointer}
+  .doc-tool:active{transform:scale(.96)}
+  .doc-tool[disabled]{opacity:.35}
+  .doc-pageinfo{font-weight:900;font-size:clamp(16px,3vmin,20px);color:#173a5e;white-space:nowrap}
+  .doc-pages{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .doc-page{background:#fff;border-radius:8px;box-shadow:0 10px 28px rgba(23,50,79,.18);overflow:hidden;line-height:0;max-width:100%}
+  .doc-page canvas{display:block;max-width:100%;height:auto}
+  .doc-status{background:#fff;border-radius:16px;box-shadow:0 10px 28px rgba(23,50,79,.18);padding:28px 20px;text-align:center;font-size:clamp(18px,3.5vmin,24px);font-weight:900;color:#173a5e}
+
   @media (max-width:560px){
     .doc-title{order:3;flex-basis:100%}
-    .doc-full{margin-left:auto}
-    .doc-frame-wrap{height:calc(100vh - 225px);height:calc(100dvh - 225px)}
   }
 
 
@@ -189,7 +193,7 @@
     .month{padding:16px 8px 12px;border-radius:18px}
     .week{--cell-h:124px}
     .day{--cell-h:124px;padding:6px 1px 52px}
-    .bar{height:19px;line-height:19px;font-size:10px;letter-spacing:0}
+    .bar{height:19px;line-height:19px;font-size:11px;letter-spacing:0}
   }
 
   .detail{
@@ -411,9 +415,9 @@
       <div class="doc-bar">
         <button class="doc-back" type="button" data-go="review">← 返回書包</button>
         <div class="doc-title" id="doc-title">複習文件</div>
-        <a class="doc-full" id="doc-full" href="#" target="_blank" rel="noopener">用完整畫面開啟</a>
+        <div class="doc-tools"><button class="doc-tool" id="doc-prev" type="button">上一頁</button><span class="doc-pageinfo" id="doc-pageinfo"></span><button class="doc-tool" id="doc-next" type="button">下一頁</button><button class="doc-tool" id="doc-zoom" type="button">放大看</button></div>
       </div>
-      <div class="doc-frame-wrap"><iframe id="doc-frame" title="複習文件"></iframe></div>
+      <div class="doc-status" id="doc-status">載入中…</div><div class="doc-pages" id="doc-pages"></div>
     </div>
   </section>
 
@@ -436,19 +440,92 @@
     btn.addEventListener('click', function(){ go(btn.getAttribute('data-go')); });
   });
 
-  /* ---------- 複習文件：同頁檢視，返回鈕回複習頁 ---------- */
-  var docFrame = document.getElementById('doc-frame');
+  /* ---------- 複習文件：站內逐頁檢視，返回鈕永遠在頂部 ---------- */
   var docTitle = document.getElementById('doc-title');
-  var docFull = document.getElementById('doc-full');
+  var docPages = document.getElementById('doc-pages');
+  var docStatus = document.getElementById('doc-status');
+  var docInfo = document.getElementById('doc-pageinfo');
+  var docPrev = document.getElementById('doc-prev');
+  var docNext = document.getElementById('doc-next');
+  var docZoomBtn = document.getElementById('doc-zoom');
+  var pdfDoc = null, pdfUrl = '', pdfPage = 1, pdfZoom = 1, pdfRendering = false, pdfQueued = 0;
+  function pdfLibReady(){ return typeof window.pdfjsLib !== 'undefined'; }
+  function loadPdfLib(cb){
+    if (pdfLibReady()){ cb(); return; }
+    var s = document.createElement('script');
+    s.src = 'xgloczny2b1pzvk/r-m9c6a4joatgcjniy39u0.js';
+    s.onload = function(){
+      try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'xgloczny2b1pzvk/r-q13jdl8ydi8leo5ubijn.js'; } catch(e){}
+      cb();
+    };
+    s.onerror = function(){ docStatus.style.display='block'; docStatus.textContent='文件載入失敗，請按「返回書包」再試一次。'; };
+    document.head.appendChild(s);
+  }
+  function updateDocTools(){
+    var total = pdfDoc ? pdfDoc.numPages : 0;
+    docInfo.textContent = total ? ('第 ' + pdfPage + ' / ' + total + ' 頁') : '';
+    docPrev.disabled = !total || pdfPage <= 1;
+    docNext.disabled = !total || pdfPage >= total;
+    docZoomBtn.textContent = pdfZoom > 1 ? '整張看' : '放大看';
+  }
+  function renderPdfPage(num){
+    if (!pdfDoc) return;
+    if (pdfRendering){ pdfQueued = num; return; }
+    pdfRendering = true;
+    pdfDoc.getPage(num).then(function(page){
+      var base = page.getViewport({scale:1});
+      var wrapW = Math.min(docPages.clientWidth || 800, 980);
+      var scale = (wrapW / base.width) * pdfZoom;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var vp = page.getViewport({scale: scale * dpr});
+      var holder = document.createElement('div'); holder.className = 'doc-page';
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+      canvas.style.width = Math.floor(vp.width / dpr) + 'px';
+      holder.appendChild(canvas);
+      docPages.innerHTML = ''; docPages.appendChild(holder);
+      return page.render({canvasContext: canvas.getContext('2d'), viewport: vp}).promise;
+    }).then(function(){
+      pdfRendering = false; updateDocTools();
+      if (pdfQueued && pdfQueued !== num){ var q = pdfQueued; pdfQueued = 0; renderPdfPage(q); }
+      else pdfQueued = 0;
+    }).catch(function(){
+      pdfRendering = false;
+      docStatus.style.display='block'; docStatus.textContent='這一頁顯示失敗，請按「返回書包」再試一次。';
+    });
+  }
+  function openDoc(url, title){
+    docTitle.textContent = title || '複習文件';
+    go('doc');
+    window.scrollTo(0,0);
+    if (url === pdfUrl && pdfDoc){ updateDocTools(); return; }
+    pdfUrl = url; pdfPage = 1; pdfZoom = 1; pdfDoc = null;
+    docPages.innerHTML = ''; docStatus.style.display='block'; docStatus.textContent='載入中…';
+    updateDocTools();
+    loadPdfLib(function(){
+      window.pdfjsLib.getDocument(url).promise.then(function(pdf){
+        if (url !== pdfUrl) return;
+        pdfDoc = pdf; docStatus.style.display='none';
+        updateDocTools(); renderPdfPage(1);
+      }).catch(function(){
+        docStatus.style.display='block'; docStatus.textContent='文件載入失敗，請按「返回書包」再試一次。';
+      });
+    });
+  }
   document.querySelectorAll('.review-card').forEach(function (card) {
     card.addEventListener('click', function (ev) {
       ev.preventDefault();
-      var href = card.getAttribute('href');
-      docTitle.textContent = card.getAttribute('data-title') || '複習文件';
-      docFull.setAttribute('href', href);
-      if (docFrame.getAttribute('src') !== href) docFrame.setAttribute('src', href);
-      go('doc');
+      openDoc(card.getAttribute('href'), card.getAttribute('data-title'));
     });
+  });
+  docPrev.addEventListener('click', function(){ if (pdfPage > 1){ pdfPage--; updateDocTools(); renderPdfPage(pdfPage); window.scrollTo(0,0);} });
+  docNext.addEventListener('click', function(){ if (pdfDoc && pdfPage < pdfDoc.numPages){ pdfPage++; updateDocTools(); renderPdfPage(pdfPage); window.scrollTo(0,0);} });
+  docZoomBtn.addEventListener('click', function(){ pdfZoom = pdfZoom > 1 ? 1 : 1.6; updateDocTools(); renderPdfPage(pdfPage); });
+  var docResizeT = null;
+  window.addEventListener('resize', function(){
+    if (!pdfDoc) return;
+    clearTimeout(docResizeT);
+    docResizeT = setTimeout(function(){ renderPdfPage(pdfPage); }, 250);
   });
 
 
@@ -480,7 +557,7 @@
     { id:'newyear', name:'元旦連假', color:'orange', lane:0, start:d(2027,1,1),  end:d(2027,1,3) },
     { id:'exam',    name:'期末考',   color:'red',    lane:0, start:d(2027,1,12), end:d(2027,1,13) },
     { id:'winter',  name:'寒假',     color:'blue',   lane:0, start:d(2027,1,21), end:d(2027,2,10) },
-    { id:'taipei',  name:'去台北跟姑姑叔叔吃飯', label:'去台北吃飯', color:'green', lane:1, start:d(2027,1,29), end:d(2027,1,31) },
+    { id:'taipei',  name:'去台北跟姑姑叔叔吃飯', label:'台北吃飯', color:'green', lane:1, start:d(2027,1,29), end:d(2027,1,31) },
     { id:'spring',  name:'春節連假', color:'red',    lane:1, start:d(2027,2,4),  end:d(2027,2,10) }
   ];
   var SINGLES = {
@@ -495,7 +572,7 @@
     newyear:'<b>元旦連假</b>（1 月 1 日～1 月 3 日）。',
     exam:'<b>期末考</b>（1 月 12 日～1 月 13 日），加油！',
     winter:'<b>寒假</b>（1 月 21 日～2 月 10 日）。',
-    taipei:'<b>去台北跟姑姑叔叔吃飯</b>（1 月 29 日～1 月 31 日）<br>陽明山中華電信會館／松柏園，也在寒假裡。',
+    taipei:'<b>去台北跟姑姑叔叔吃飯</b>（1 月 29 日～1 月 31 日）<br>陽明山中華電信會館／松竹園，也在寒假裡。',
     spring:'<b>春節連假</b>（2 月 4 日～2 月 10 日），也在寒假裡。'
   };
   var WEEK = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
