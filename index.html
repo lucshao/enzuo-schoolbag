@@ -169,19 +169,24 @@
     position:relative;border:1px solid var(--line);background:var(--cell);color:var(--ink);
     height:var(--cell-h,166px);min-height:var(--cell-h,166px);margin:0;
     /* 下方固定預留三條色條的高度（寒假＋台北吃飯＋MM冬令營），數字與事件小字永遠不被色條蓋住 */
-    padding:8px 4px 82px;text-align:center;font-family:inherit;overflow:hidden;
+    padding:8px 4px 82px;text-align:center;font-family:inherit;overflow:visible;
     display:flex;flex-direction:column;align-items:center;gap:2px;
   }
   .week:first-of-type .day:first-child{border-top-left-radius:14px}
+  /* 跨格色條標籤要蓋在右邊格子的色條上：欄位越左 z-index 越高 */
+  .week .day:nth-child(1){z-index:7} .week .day:nth-child(2){z-index:6}
+  .week .day:nth-child(3){z-index:5} .week .day:nth-child(4){z-index:4}
+  .week .day:nth-child(5){z-index:3} .week .day:nth-child(6){z-index:2}
+  .week .day:nth-child(7){z-index:1}
   .day.out{background:var(--cell-out);border-color:var(--line)}
   .day.sun,.day.sat{background:var(--sun-bg)}
   .day .num{font-size:clamp(24px,4.6vmin,34px);font-weight:900;line-height:1.1}
   .day.sun .num,.day.sat .num{color:var(--red)}
-  .day .tag{font-size:clamp(13px,2.6vmin,17px);font-weight:900;line-height:1.25;padding:0 1px;max-width:100%;white-space:nowrap}
+  .day .tag{font-size:min(clamp(13px,2.6vmin,17px),calc((100vw - 72px)/var(--u7,21)));font-weight:900;line-height:1.25;padding:0 1px;max-width:100%;white-space:nowrap}
   .tag.sport{color:var(--purple)} .tag.closing{color:var(--green)} .tag.opening{color:var(--green)}
   .tag.festival{color:var(--red)} .tag.rabbit{color:#c2185b}
   /* 熊老大聽音樂 6 字：手機格寬放不下一行，固定兩行（熊老大／聽音樂）完整顯示不截斷 */
-  .tag.bear{color:#33691e;white-space:normal;max-width:3.2em;line-height:1.25;font-size:clamp(12px,2.4vmin,16px)}
+  .tag.bear{color:#33691e;white-space:normal;max-width:3.2em;line-height:1.25;font-size:min(clamp(12px,2.4vmin,16px),calc((100vw - 72px)/var(--u7,21)))}
   .day.today{box-shadow:inset 0 0 0 4px var(--today-ring);z-index:1}
   .today-pill{
     background:var(--today-ring);color:#4a2f00;font-size:12px;font-weight:900;white-space:nowrap;
@@ -190,11 +195,16 @@
   .day.selected{box-shadow:inset 0 0 0 4px var(--blue);z-index:2}
   .day.today.selected{box-shadow:inset 0 0 0 4px var(--blue),inset 0 0 0 8px var(--today-ring)}
   /* continuous bars: each day segment fills the full cell width so neighbours join */
-  .bars{position:absolute;left:0;right:0;bottom:6px;display:flex;flex-direction:column;gap:3px}
+  .bars{position:absolute;left:0;right:0;bottom:6px;display:flex;flex-direction:column;gap:3px;z-index:3;pointer-events:none}
   .bar{
+    position:relative;
     height:21px;line-height:21px;color:#fff;font-size:13px;font-weight:900;letter-spacing:.06em;
-    white-space:nowrap;overflow:hidden;text-align:center;
+    white-space:nowrap;overflow:visible;text-align:center;
   }
+  /* 色條標籤跨格：寬度 = 本週段天數 × 單格寬，文字置中於整段，不再被單格截斷。
+     段長只有 1 格時（.fit）改依格寬縮字級，完整顯示。--u7 由 JS 依標籤長度設定。 */
+  .bar-label{position:absolute;left:0;top:0;height:100%;text-align:center;white-space:nowrap;pointer-events:none}
+  .bar-label.fit{font-size:min(1em,calc((100vw - 102px)/var(--u7,28)))}
   .bar.orange{background:var(--orange)} .bar.red{background:var(--red)} .bar.blue{background:var(--blue)} .bar.green{background:var(--green)}
   .bar.lime{background:#558b2f;font-size:11px;letter-spacing:0}
   .bar.start{border-radius:11px 0 0 11px;margin-left:5px}
@@ -278,9 +288,13 @@
   @media (min-width:900px), (orientation:landscape) and (min-width:700px){
     #months{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
     .month{--cell-h:156px}
+    /* 兩欄並排時格寬約為半個視窗寬，標籤縮字公式改用 50vw */
+    .day .tag{font-size:min(clamp(13px,2.6vmin,17px),calc((50vw - 72px)/var(--u7,21)))}
+    .tag.bear{font-size:min(clamp(12px,2.4vmin,16px),calc((50vw - 72px)/var(--u7,21)))}
+    .bar-label.fit{font-size:min(1em,calc((50vw - 102px)/var(--u7,28)))}
   }
   @media (min-width:900px) and (max-width:1149px){
-    .day .tag{font-size:15px}
+    .day .tag{font-size:min(15px,calc((50vw - 72px)/var(--u7,21)))}
   }
   @media (min-width:1150px){
     .month{--cell-h:164px}
@@ -292,7 +306,7 @@
     .week-head div{font-size:16px;padding:4px 0 7px}
     .day{padding:6px 1px 74px}
     .day .num{font-size:26px}
-    .day .tag{font-size:13px}
+    .day .tag{font-size:min(13px,calc((50vw - 72px)/var(--u7,21)))}
     .bar{height:19px;line-height:19px;font-size:11px;letter-spacing:0}
     .bar.lime{font-size:10px}
     .legend{margin-bottom:12px}
@@ -328,7 +342,7 @@
   @media (max-width:380px){
     .legend{gap:6px 12px;font-size:14px}
     .swatch{width:22px}
-    .day .tag{font-size:12px}
+    .day .tag{font-size:min(12px,calc((100vw - 72px)/var(--u7,21)))}
     .today-pill{font-size:11px;padding:1px 5px}
     .imp-row{gap:10px}
     #view-calendar .imp-row{padding:12px 14px}
@@ -675,6 +689,12 @@
   var WEEK_HEAD = ['日','一','二','三','四','五','六'];
 
   function key(date){ return date.getFullYear()+'-'+(date.getMonth()+1)+'-'+date.getDate(); }
+  /* 標籤寬度單位：中文字 = 1，英數字約 0.62；--u7 = 7 × 單位，供 CSS 依格寬縮字 */
+  function labelU7(text){
+    var u = 0;
+    for (var i=0;i<text.length;i++) u += text.charCodeAt(i) < 128 ? 0.62 : 1;
+    return Math.round(7 * u * 10) / 10;
+  }
   function sameDay(a,b){ return key(a)===key(b); }
   var now = new Date();
   var today = d(now.getFullYear(), now.getMonth()+1, now.getDate());
@@ -739,6 +759,8 @@
           var single = SINGLES[key(date)];
           if (single){
             var tag = document.createElement('span'); tag.className='tag '+single.cls; tag.textContent=single.tag;
+            /* 熊老大聽音樂固定兩行，每行 3 字；其餘單日標籤一行 */
+            tag.style.setProperty('--u7', labelU7(single.cls === 'bear' ? single.tag.slice(0, Math.ceil(single.tag.length/2)) : single.tag));
             cell.appendChild(tag);
           }
           /* continuous bars, two lanes so 春節連假 sits under 寒假 */
@@ -760,10 +782,26 @@
             if (!r){ bar.className='bar empty'; bars.appendChild(bar); continue; }
             var isStart = sameDay(date, r.start);
             var isEnd = sameDay(date, r.end);
-            /* label on the first day of each week-segment so the strip reads across weeks */
+            /* label on the first day of each week-segment so the strip reads across weeks;
+               the label span is as wide as the whole week-segment (segDays cells) and
+               centred on it, so a 4-char label is never clipped by a single narrow cell.
+               A 1-cell segment gets .fit, which shrinks the font to the cell width. */
             var labelHere = isStart || date.getDay()===0;
             bar.className = 'bar '+r.color + (isStart?' start':'') + (isEnd?' end':'');
-            bar.textContent = labelHere ? (r.label || r.name) : '';
+            if (labelHere){
+              var segEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate() + (6 - date.getDay()));
+              if (segEnd > r.end) segEnd = r.end;
+              /* 不跨出本月：下月灰格不畫色條，標籤跨過去會變白字浮灰底 */
+              var monthEnd = d(year, month, lastDay);
+              if (segEnd > monthEnd) segEnd = monthEnd;
+              var segDays = Math.round((segEnd - date) / 86400000) + 1;
+              var lab = document.createElement('span');
+              lab.className = 'bar-label' + (segDays === 1 ? ' fit' : '');
+              lab.style.width = (segDays * 100) + '%';
+              lab.style.setProperty('--u7', labelU7(r.label || r.name));
+              lab.textContent = r.label || r.name;
+              bar.appendChild(lab);
+            }
             bars.appendChild(bar);
           }
           cell.appendChild(bars);
