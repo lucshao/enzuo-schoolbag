@@ -57,9 +57,9 @@
   }
   .home-head{text-align:center;padding:clamp(10px,4vmin,34px) 4px 4px}
   .home-head h1{margin:0;font-size:clamp(40px,11vmin,76px);font-weight:900;letter-spacing:.02em;line-height:1.15}
-  .home-head .sub{margin:12px 0 0;font-size:clamp(22px,4.5vmin,32px);font-weight:700;color:var(--blue-dark)}
+  .home-head .sub{margin:12px 0 0;font-size:clamp(22px,4.5vmin,32px);font-weight:700;color:var(--blue-dark);white-space:nowrap}
   @media (prefers-color-scheme: dark){.home-head .sub{color:#8ec9ff}}
-  .home-head .teacher{margin:7px 0 0;font-size:clamp(16px,3vmin,20px);color:var(--muted);font-weight:500}
+  .home-head .today-line{margin:7px 0 0;font-size:clamp(16px,3vmin,20px);color:var(--muted);font-weight:500;white-space:nowrap}
   .big-choices{
     display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
     gap:clamp(16px,3vmin,24px);margin:clamp(24px,5vmin,38px) auto 0;
@@ -295,7 +295,7 @@
     .home-head{padding-top:2px}
     .home-head h1{font-size:clamp(38px,11vmin,48px)}
     .home-head .sub{margin-top:6px;font-size:21px}
-    .home-head .teacher{margin-top:3px;font-size:15px}
+    .home-head .today-line{margin-top:3px;font-size:15px}
     .big-choices{margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
     .choice{min-height:158px;padding:16px 12px 14px;gap:7px;border-radius:22px}
     .choice svg{width:56px}
@@ -342,8 +342,8 @@
   body.home-lock #view-home.active{flex:1 1 auto;min-height:0;height:auto;justify-content:center}
   body.home-lock .home-head{flex:none;padding:0 4px}
   body.home-lock .home-head h1{font-size:clamp(32px,11vmin,72px);font-size:clamp(32px,min(11vmin,9dvh),72px)}
-  body.home-lock .home-head .sub{margin-top:6px;font-size:clamp(18px,4.5vmin,30px);font-size:clamp(18px,min(4.5vmin,4dvh),30px)}
-  body.home-lock .home-head .teacher{margin-top:4px;font-size:clamp(14px,3vmin,20px);font-size:clamp(14px,min(3vmin,2.8dvh),20px)}
+  body.home-lock .home-head .sub{margin-top:6px;font-size:clamp(16px,4.5vmin,30px);font-size:clamp(16px,min(4.5vmin,4dvh),30px)}
+  body.home-lock .home-head .today-line{margin-top:4px;font-size:clamp(14px,3vmin,20px);font-size:clamp(14px,min(3vmin,2.8dvh),20px)}
   body.home-lock .big-choices{flex:1 1 auto;min-height:0;grid-auto-rows:1fr;
     margin-top:clamp(14px,3vh,34px);margin-top:clamp(14px,3dvh,34px);
     gap:clamp(10px,2.5vmin,24px)}
@@ -360,8 +360,8 @@
   /* 很矮的畫面（手機橫放加工具列）：縮小標題區，保按鈕好按 */
   @media (max-height:480px){
     body.home-lock .home-head h1{font-size:clamp(26px,8dvh,40px)}
-    body.home-lock .home-head .sub{font-size:clamp(15px,4dvh,20px);margin-top:2px}
-    body.home-lock .home-head .teacher{display:none}
+    body.home-lock .home-head .sub{font-size:clamp(14px,3.6dvh,20px);margin-top:2px}
+    body.home-lock .home-head .today-line{font-size:clamp(12px,3dvh,16px);margin-top:2px}
     body.home-lock .choice svg{height:clamp(30px,14dvh,64px)}
     body.home-lock .choice .word{font-size:clamp(24px,7dvh,36px)}
     body.home-lock .choice .hint{display:none}
@@ -375,8 +375,8 @@
   <section class="view active" id="view-home">
     <div class="home-head">
       <h1>恩佐的網路書包</h1>
-      <p class="sub">高科實小 202 班</p>
-      <p class="teacher">導師：黃姵薰老師</p>
+      <p class="sub">高科實小202班　導師黃姵薰</p>
+      <p class="today-line" id="today-line">今天</p>
     </div>
     <div class="big-choices">
       <button class="choice timetable" type="button" data-go="timetable" aria-label="看功課表">
@@ -634,6 +634,8 @@
   function sameDay(a,b){ return key(a)===key(b); }
   var now = new Date();
   var today = d(now.getFullYear(), now.getMonth()+1, now.getDate());
+  document.getElementById('today-line').textContent =
+    '今天是 ' + today.getFullYear() + ' 年 ' + (today.getMonth()+1) + ' 月 ' + today.getDate() + ' 日・' + WEEK[today.getDay()];
 
   function rangesOn(date){
     return RANGES.filter(function(r){ return date >= r.start && date <= r.end; });
