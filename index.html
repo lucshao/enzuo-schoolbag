@@ -78,6 +78,15 @@
   .choice.timetable{background:linear-gradient(160deg,#42a5f5,#1565c0)}
   .choice.calendar{background:linear-gradient(160deg,#ffa726,#ef6c00)}
   .choice.review{background:linear-gradient(160deg,#ab47bc,#6a1b9a)}
+  .choice.versions{background:linear-gradient(160deg,#2e9e5b,#1b7a43)}
+  /* 課本版本對照表 */
+  .ver-table{width:min(760px,100%);margin:0 auto;border-collapse:separate;border-spacing:0;background:var(--card);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+  .ver-table th,.ver-table td{padding:clamp(12px,2.6vmin,20px) clamp(16px,3.5vmin,28px);font-size:clamp(19px,3.6vmin,27px);text-align:left;border-bottom:2px solid var(--line);line-height:1.35}
+  .ver-table th{background:var(--blue);color:#fff;font-weight:900}
+  .ver-table tr:last-child td{border-bottom:none}
+  .ver-table td.subj{font-weight:900;width:46%;color:var(--blue-dark)}
+  .ver-table td.ver{font-weight:900;color:#1b7a43}
+  @media (prefers-color-scheme: dark){.ver-table td.subj{color:#8ec9ff}.ver-table td.ver{color:#7bd88f}}
   .review-info{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:clamp(18px,3.5vmin,26px);margin:0 auto clamp(18px,3.5vmin,26px);width:min(920px,100%);text-align:center}
   .review-info .date{font-size:clamp(24px,5vmin,36px);font-weight:900;color:var(--red)}
   .review-info .scope{font-size:clamp(17px,3.2vmin,22px);font-weight:700;color:var(--muted);margin-top:8px;line-height:1.5}
@@ -353,9 +362,9 @@
   body.home-lock .choice svg{width:auto;height:clamp(38px,12vh,104px);height:clamp(38px,12dvh,104px);max-width:72%}
   body.home-lock .choice .word{font-size:clamp(28px,7vmin,54px);font-size:clamp(28px,min(7vmin,6dvh),54px)}
   body.home-lock .choice .hint{font-size:clamp(13px,2.8vmin,19px);font-size:clamp(13px,min(2.8vmin,2.6dvh),19px)}
-  /* 橫放矮畫面：三顆按鈕橫排一列，高度全給按鈕 */
+  /* 橫放：四顆按鈕 2×2，大、好按、不截斷 */
   @media (orientation:landscape){
-    body.home-lock .big-choices{grid-template-columns:repeat(3,1fr)}
+    body.home-lock .big-choices{grid-template-columns:repeat(2,1fr)}
   }
   /* 很矮的畫面（手機橫放加工具列）：縮小標題區，保按鈕好按 */
   @media (max-height:480px){
@@ -365,6 +374,18 @@
     body.home-lock .choice svg{height:clamp(30px,14dvh,64px)}
     body.home-lock .choice .word{font-size:clamp(24px,7dvh,36px)}
     body.home-lock .choice .hint{display:none}
+  }
+  /* 直放四顆按鈕：縮圖示與字級，維持一畫面不用滑動 */
+  @media (orientation:portrait){
+    body.home-lock .choice{padding:clamp(8px,1.6vh,18px) 12px;padding:clamp(8px,1.6dvh,18px) 12px;gap:clamp(4px,1.2vh,12px);gap:clamp(4px,1.2dvh,12px)}
+    body.home-lock .choice svg{height:clamp(34px,7.5vh,80px);height:clamp(34px,7.5dvh,80px)}
+    body.home-lock .choice .word{font-size:clamp(26px,min(8vmin,5dvh),48px)}
+    body.home-lock .choice .hint{font-size:clamp(12px,min(3vmin,2.2dvh),17px)}
+  }
+  @media (orientation:portrait) and (max-height:700px){
+    body.home-lock .choice svg{height:clamp(28px,6vh,42px);height:clamp(28px,6dvh,42px)}
+    body.home-lock .choice .word{font-size:clamp(22px,4dvh,28px)}
+    body.home-lock .choice .hint{font-size:clamp(11px,2dvh,13px)}
   }
 </style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="恩佐的網路書包"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#29b6f6"></head>
@@ -393,6 +414,11 @@
         <svg viewBox="0 0 120 96" aria-hidden="true"><rect x="14" y="8" width="92" height="80" rx="10" fill="#ffffff" opacity="0.95"/><path d="M14 18a10 10 0 0 1 10-10h72a10 10 0 0 1 10 10v10H14z" fill="#ffd54f"/><g stroke="#ab47bc" stroke-width="7" stroke-linecap="round"><path d="M32 46h56M32 64h38"/></g><path d="M78 78l14-14 8 8-14 14H78z" fill="#fb8c00"/></svg>
         <span class="word">期末考複習</span>
         <span class="hint">1 月 12 日–13 日</span>
+      </button>
+      <button class="choice versions" type="button" data-go="versions" aria-label="看課本版本">
+        <svg viewBox="0 0 120 96" aria-hidden="true"><path d="M60 18C48 8 28 6 12 12v68c16-6 36-4 48 6 12-10 32-12 48-6V12C92 6 72 8 60 18z" fill="#ffffff" opacity="0.95"/><path d="M60 18v68" stroke="#2e9e5b" stroke-width="5"/><g stroke="#81c784" stroke-width="6" stroke-linecap="round"><path d="M24 30h24M24 46h24M24 62h16M72 30h24M72 46h24M72 62h16"/></g></svg>
+        <span class="word">課本版本</span>
+        <span class="hint">各科用哪一版</span>
       </button>
     </div>
   </section>
@@ -455,6 +481,24 @@
     <div class="review-group"><h3>複習整理（含答案）</h3><div class="review-cards"><a class="review-card answer" href="xgloczny2b1pzvk/r-ksjss7z6btxuf1x66sqp.pdf" data-title="國語複習整理含答案"><span class="t">國語複習整理含答案</span><span class="m">11 頁</span></a><a class="review-card answer" href="xgloczny2b1pzvk/r-1gbnj94u2w4o0eaz93e7.pdf" data-title="數學複習整理含答案"><span class="t">數學複習整理含答案</span><span class="m">9 頁</span></a></div></div>
   </section>
 
+  <!-- 課本版本 -->
+  <section class="view" id="view-versions">
+    <div class="page-head">
+      <button class="back" type="button" data-go="home">← 回首頁</button>
+      <h2>課本版本</h2>
+      <span class="range">115 學年度・二年級</span>
+    </div>
+    <table class="ver-table">
+      <tr><th>科目</th><th>版本</th></tr>
+      <tr><td class="subj">國語</td><td class="ver">康軒</td></tr>
+      <tr><td class="subj">本土語</td><td class="ver">康軒</td></tr>
+      <tr><td class="subj">數學</td><td class="ver">南一</td></tr>
+      <tr><td class="subj">生活</td><td class="ver">翰林</td></tr>
+      <tr><td class="subj">健體</td><td class="ver">翰林</td></tr>
+      <tr><td class="subj">英文／國際課</td><td class="ver">待確認</td></tr>
+    </table>
+  </section>
+
   <!-- 複習文件檢視 -->
   <section class="view" id="view-doc">
     <div class="doc-wrap">
@@ -477,6 +521,7 @@
                 timetable:document.getElementById('view-timetable'),
                 calendar:document.getElementById('view-calendar'),
                 review:document.getElementById('view-review'),
+                versions:document.getElementById('view-versions'),
                 doc:document.getElementById('view-doc') };
   function go(name){
     Object.keys(views).forEach(function(k){ views[k].classList.toggle('active', k===name); });
