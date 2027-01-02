@@ -328,9 +328,47 @@
     html{scroll-behavior:auto}
     .choice{transition:none}
   }
+
+  /* ---------- 首頁一畫面放得下、不捲動（2027-01-02 Shao 指定） ----------
+     只鎖首頁：body.home-lock 時高度=可視高度、overflow hidden；
+     切到其他頁移除 class，捲動照舊。高度依序 vh→svh→dvh fallback，
+     舊 iPad Safari（iPadOS 16.7）支援 svh/dvh；工具列顯示時 dvh 會縮，
+     版面跟著縮，永遠放得下。 */
+  body.home-lock{height:100vh;height:100svh;height:100dvh;overflow:hidden;overscroll-behavior:none}
+  body.home-lock .wrap{height:100%;display:flex;flex-direction:column;
+    padding-top:clamp(8px,2vh,20px);padding-top:clamp(8px,2dvh,20px);
+    padding-bottom:max(clamp(10px,2.5vh,24px),env(safe-area-inset-bottom,0px));
+    padding-bottom:max(clamp(10px,2.5dvh,24px),env(safe-area-inset-bottom,0px));}
+  body.home-lock #view-home.active{flex:1 1 auto;min-height:0;height:auto;justify-content:center}
+  body.home-lock .home-head{flex:none;padding:0 4px}
+  body.home-lock .home-head h1{font-size:clamp(32px,11vmin,72px);font-size:clamp(32px,min(11vmin,9dvh),72px)}
+  body.home-lock .home-head .sub{margin-top:6px;font-size:clamp(18px,4.5vmin,30px);font-size:clamp(18px,min(4.5vmin,4dvh),30px)}
+  body.home-lock .home-head .teacher{margin-top:4px;font-size:clamp(14px,3vmin,20px);font-size:clamp(14px,min(3vmin,2.8dvh),20px)}
+  body.home-lock .big-choices{flex:1 1 auto;min-height:0;grid-auto-rows:1fr;
+    margin-top:clamp(14px,3vh,34px);margin-top:clamp(14px,3dvh,34px);
+    gap:clamp(10px,2.5vmin,24px)}
+  body.home-lock .choice{min-height:0;height:100%;
+    padding:clamp(10px,2.5vh,30px) 12px;padding:clamp(10px,2.5dvh,30px) 12px;
+    gap:clamp(6px,1.8vh,16px);gap:clamp(6px,1.8dvh,16px)}
+  body.home-lock .choice svg{width:auto;height:clamp(38px,12vh,104px);height:clamp(38px,12dvh,104px);max-width:72%}
+  body.home-lock .choice .word{font-size:clamp(28px,7vmin,54px);font-size:clamp(28px,min(7vmin,6dvh),54px)}
+  body.home-lock .choice .hint{font-size:clamp(13px,2.8vmin,19px);font-size:clamp(13px,min(2.8vmin,2.6dvh),19px)}
+  /* 橫放矮畫面：三顆按鈕橫排一列，高度全給按鈕 */
+  @media (orientation:landscape){
+    body.home-lock .big-choices{grid-template-columns:repeat(3,1fr)}
+  }
+  /* 很矮的畫面（手機橫放加工具列）：縮小標題區，保按鈕好按 */
+  @media (max-height:480px){
+    body.home-lock .home-head h1{font-size:clamp(26px,8dvh,40px)}
+    body.home-lock .home-head .sub{font-size:clamp(15px,4dvh,20px);margin-top:2px}
+    body.home-lock .home-head .teacher{display:none}
+    body.home-lock .choice svg{height:clamp(30px,14dvh,64px)}
+    body.home-lock .choice .word{font-size:clamp(24px,7dvh,36px)}
+    body.home-lock .choice .hint{display:none}
+  }
 </style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="恩佐的網路書包"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#29b6f6"></head>
-<body>
+<body class="home-lock">
 <div class="wrap">
 
   <!-- 首頁 -->
@@ -442,6 +480,8 @@
                 doc:document.getElementById('view-doc') };
   function go(name){
     Object.keys(views).forEach(function(k){ views[k].classList.toggle('active', k===name); });
+    /* 首頁一畫面不捲動；其他頁恢復捲動 */
+    document.body.classList.toggle('home-lock', name==='home');
     window.scrollTo(0,0);
   }
   document.querySelectorAll('[data-go]').forEach(function(btn){
